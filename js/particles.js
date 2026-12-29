@@ -13,9 +13,22 @@
   let heroVisible = true;
   const mouse = { x: -9999, y: -9999 };
 
-  const DOT_COLOR = 'rgba(99, 102, 241, 0.55)';
-  const LINE_COLOR = 'rgba(99, 102, 241, 0.13)';
-  const MOUSE_LINE_COLOR = 'rgba(14, 165, 233, 0.35)';
+  function getPalette() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    return isDark
+      ? {
+          dot: 'rgba(45, 212, 191, 0.55)',
+          line: 'rgba(45, 212, 191, 0.16)',
+          mouseLine: 'rgba(96, 165, 250, 0.42)'
+        }
+      : {
+          dot: 'rgba(15, 118, 110, 0.42)',
+          line: 'rgba(15, 118, 110, 0.14)',
+          mouseLine: 'rgba(29, 78, 216, 0.30)'
+        };
+  }
+
+  let palette = getPalette();
   const LINK_DISTANCE = 115;
   const MOUSE_DISTANCE = 150;
 
@@ -63,7 +76,7 @@
 
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = DOT_COLOR;
+      ctx.fillStyle = palette.dot;
       ctx.fill();
 
       for (let j = i + 1; j < particles.length; j++) {
@@ -74,7 +87,7 @@
 
         if (dist < LINK_DISTANCE) {
           ctx.globalAlpha = 1 - dist / LINK_DISTANCE;
-          ctx.strokeStyle = LINE_COLOR;
+          ctx.strokeStyle = palette.line;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
@@ -90,7 +103,7 @@
 
       if (mDist < MOUSE_DISTANCE) {
         ctx.globalAlpha = 1 - mDist / MOUSE_DISTANCE;
-        ctx.strokeStyle = MOUSE_LINE_COLOR;
+        ctx.strokeStyle = palette.mouseLine;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
@@ -159,6 +172,17 @@
   }
 
   window.addEventListener('resize', resize);
+
+  if ('MutationObserver' in window) {
+    const themeObserver = new MutationObserver(() => {
+      palette = getPalette();
+      drawFrame(false);
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    });
+  }
 
   resize();
   start();
